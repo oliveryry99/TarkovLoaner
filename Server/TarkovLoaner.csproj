@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <Compile Include="../AccountView.cs" />
     <PackageReference Include="SPTushonka.Common" Version="$(SptVersion)" />
     <PackageReference Include="SPTushonka.DI" Version="$(SptVersion)" />
     <PackageReference Include="SPTushonka.Server.Core" Version="$(SptVersion)" />

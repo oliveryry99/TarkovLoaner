@@ -3,10 +3,12 @@ using HarmonyLib;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Controllers;
 using SPTarkov.Server.Core.DI;
+using SPTarkov.Server.Core.DI.Routing;
 using SPTarkov.Server.Core.Helpers.Commerce;
 using SPTarkov.Server.Core.Helpers.Traders;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
+using SPTarkov.Server.Core.Models.Eft.Common.Request;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 using SPTarkov.Server.Core.Models.Eft.Match;
@@ -31,9 +33,6 @@ public sealed class Accounts(SaveServer saves, PaymentService payments, MailSend
     internal void Install(Harmony harmony)
     {
         current = this;
-        // VisitAPI emits native profile variable actions. Only consume deltas in this conversation.
-        harmony.Patch(AccessTools.Method(typeof(InventoryController), nameof(InventoryController.SetDialogueProgress)),
-            postfix: new HarmonyMethod(typeof(Accounts), nameof(Dialogue)));
         harmony.Patch(AccessTools.Method(typeof(GameController), nameof(GameController.GetGameConfig)),
             postfix: new HarmonyMethod(typeof(Accounts), nameof(Login)));
         harmony.Patch(AccessTools.Method(typeof(LocationLifecycleService), nameof(LocationLifecycleService.StartLocalRaidAsync)),
@@ -58,28 +57,40 @@ public sealed class Accounts(SaveServer saves, PaymentService payments, MailSend
     private void RejectSale(ItemEventRouterResponse output) =>
         http.AppendErrorToOutput(output, "Only Fence accepts the Tarkov Sigil Coin.", BackendErrorCodes.UnknownTradingError);
 
-    private static void Dialogue(MongoId sessionId, ItemEventRouterResponse output)
+    internal AccountView? Read(MongoId id)
     {
-        if (output.Warnings?.Count > 0 || !output.ProfileChanges.TryGetValue(sessionId, out var changes) ||
-            changes.VariableValues?.TryGetValue(Office.Command, out int command) != true || command == 0) return;
-        changes.VariableValues[Office.Command] = 0;
-        current.Edit(sessionId, (loan, pmc, now) =>
+        AccountView? view = null;
+        Edit(id, (loan, _, now) => view = loan.View(now));
+        return view;
+    }
+
+    internal string AccountResponse(MongoId id) => http.GetBody(new { account = Read(id) });
+
+    internal ItemEventRouterResponse Service(MongoId id, ServiceRequest request, ItemEventRouterResponse output)
+    {
+        Edit(id, (loan, pmc, now) =>
         {
-            pmc.Variables![Office.Command] = 0;
-            current.Transact(sessionId, output, pmc, loan, now, command);
+            var view = loan.View(now);
+            if (view.Reopens != null || request.Quote != view.Quote ||
+                !int.TryParse(request.Command, out int command)) return;
+            if (view.Offers.Contains(command) || (view.Balance > 0 &&
+                (command is AccountView.PayOne or AccountView.Settle || command == AccountView.PayLate && view.Overdue > 0)))
+                Transact(id, output, pmc, loan, now, command);
         });
+        return output;
     }
 
     private void Edit(MongoId id, Action<Ledger, PmcData, DateTimeOffset> edit)
     {
         var profile = saves.GetProfile(id);
         if (profile?.CharacterData?.PmcData is not { } pmc ||
-            pmc.TradersInfo?.TryGetValue(Office.Id, out var info) != true || info?.Unlocked != true) return;
+            pmc.TradersInfo?.TryGetValue(Office.Id, out var info) != true || info?.Unlocked != true || info.Disabled == true) return;
         lock (profile)
         {
             var loan = profile.ExtensionData!.TryGetValue(Key, out var raw) && raw is JsonElement json
                 ? json.Deserialize<Ledger>() ?? throw new InvalidDataException("Empty loan ledger") : new Ledger();
             var now = DateTimeOffset.UtcNow;
+            loan.TraderLevel = info.LoyaltyLevel ?? 1;
             loan.Visit(now);
             edit(loan, pmc, now);
             profile.ExtensionData[Key] = JsonSerializer.SerializeToElement(loan, Storage);
@@ -90,14 +101,11 @@ public sealed class Accounts(SaveServer saves, PaymentService payments, MailSend
     {
         List<Item>? cash = null;
         string receipt = "";
-        if (!loan.Closed(now) && command >= 10000)
+        if (command > AccountView.Settle)
         {
-            int level = command / 10000000;
-            int amount = command % 10000000;
+            int amount = command;
             int roll = Random.Shared.Next(16);
-            if (level != loan.Level || !loan.Sign(now, amount, roll < 4 ? roll : -1))
-                receipt = "Offer refused. Check your level, credit limit and outstanding debt. ";
-            else
+            if (loan.Sign(now, amount, roll < 4 ? roll : -1))
             {
                 cash = [];
                 for (int left = amount; left > 0; left -= 1000000)
@@ -105,9 +113,9 @@ public sealed class Accounts(SaveServer saves, PaymentService payments, MailSend
                 receipt = "Collect the enclosed cash. First payment due on your next active UTC day. ";
             }
         }
-        else if (!loan.Closed(now) && command is 1 or 2 or 3)
+        else
         {
-            int count = command switch { 1 => Math.Min(1, loan.Remaining), 2 => loan.Arrears, _ => loan.Remaining };
+            int count = command switch { AccountView.PayOne => 1, AccountView.PayLate => loan.Arrears, _ => loan.Remaining };
             if (count > 0)
             {
                 int cost = count * loan.Installment;
@@ -165,9 +173,25 @@ public sealed class Accounts(SaveServer saves, PaymentService payments, MailSend
     }
 }
 
+public sealed record ServiceRequest : BaseInteractionRequestData
+{
+    public string? Command { get; init; }
+    public string? Quote { get; init; }
+}
+
+// Let SPT apply the normal item and trader deltas to the live client inventory.
 [Injectable]
-public sealed class DispatchRouter(JsonUtil json, HttpResponseUtil http) : StaticRouter(json,
+public sealed class ServiceRouter(Accounts accounts) : ItemEventRouter(
 [
+    new ItemRouteAction<ServiceRequest>(AccountView.Event, (_, _, request, id, output, _) =>
+        ValueTask.FromResult(accounts.Service(id, request, output)))
+]);
+
+[Injectable]
+public sealed class DispatchRouter(JsonUtil json, HttpResponseUtil http, Accounts accounts) : StaticRouter(json,
+[
+    new RouteAction(AccountView.Route, (_, _, id, _, _) =>
+        ValueTask.FromResult<object>(accounts.AccountResponse(id))),
     new RouteAction("/loaner/dispatch", (url, info, id, output, ct) =>
         ValueTask.FromResult<object>(http.GetBody(new { count = Collectors.Arm(id) }))),
     new RouteAction("/loaner/debug/dispatch", (url, info, id, output, ct) =>

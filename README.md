@@ -33,7 +33,7 @@ Bring it back and Kassa will take your calls. She has one service. She lends rub
 1. Close SPT and the game. Extract **one** archive beside `EscapeFromTarkov.exe`, merging `BepInEx` and `SPT_Runtime`.
 2. Start the server, check for the VisitAPI story load message and launch the game.
 3. Accept **The Third Copy** from Fence at level 11. The open freight car on the boiler side of Customs needs no key.
-4. Hand in the yellow waybill, visit Kassa, and check Messenger for your statement.
+4. Hand in the yellow waybill. In the v0.3.0 development build, use **Services** to review your credit, borrow or pay. The v0.2.0 public playtest uses Visit dialogue and Messenger.
 
 **Want to test the squad first?** Enable **F12 → Tarkov Loaner → Debug → Hunt next PMC raid** and enter Customs as a PMC with AI enabled. No quest or debt is required. This is a live raid with normal gear loss.
 

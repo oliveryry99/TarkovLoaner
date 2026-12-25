@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath("$PSScriptRoot\..\..")
 $null = New-Item -ItemType Directory -Force -Path "$root\logs"
 $api = "$root\references\VisitAPI"
-$out = "$root\artifacts\TarkovLoaner-0.2.0"
+$out = "$root\artifacts\TarkovLoaner-0.3.0"
 $mods = "$out\SPT_Runtime\user\mods"
 $server = "$mods\TarkovLoaner"
 $pack = "$mods\VisitAPI-Server\packs\TarkovLoaner"
@@ -39,7 +39,8 @@ $scriptFile = Get-ChildItem -Path "$pack\scripts\*.dlg"
 dotnet "$api\Compiler\bin\x64\Release\net10.0\dlgc.dll" $scriptFile.FullName --native en --lang en -o $pack
 if ($LASTEXITCODE) { throw 'VisitAPI dialogue compilation failed.' }
 $media = Get-Content -LiteralPath "$pack\media\$($scriptFile.BaseName).json" -Raw | ConvertFrom-Json -AsHashtable
-if ($media.Count -lt 25 -or ($media.Values | Where-Object image -ne 'kassa-office.png')) {
+if ($media.Count -lt 2 -or ($media.Values | Where-Object image -ne 'kassa-office.png') -or
+    !(Select-String -LiteralPath "$pack\screens\$($scriptFile.BaseName).json" -SimpleMatch '"Services"' -Quiet)) {
     throw 'Missing office art on a Kassa dialogue node.'
 }
 

@@ -2,11 +2,11 @@ using System.Text.Json;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Controllers;
+using SPTarkov.Server.Core.Callbacks;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
-using SPTarkov.Server.Core.Models.Eft.Inventory;
 using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Servers;
@@ -20,7 +20,7 @@ namespace TarkovLoaner;
 // Included only in a separate sandbox build. Never ship this fixture to players.
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 9900)]
 public sealed class SandboxCheck(TemplateTable tables, TradersTable traders, SaveServer saves,
-    InventoryController inventory, BotController bots, ProfileActivityService activity,
+    ItemEventCallbacks events, Accounts accounts, BotController bots, ProfileActivityService activity,
     ICloner cloner, LocationTable locations, JsonUtil json, ISptLogger<SandboxCheck> log) : IOnLoad
 {
     public async Task OnLoadAsync(CancellationToken token)
@@ -60,27 +60,27 @@ public sealed class SandboxCheck(TemplateTable tables, TradersTable traders, Sav
             if (tables.Items[Office.Coin].Properties!.CanSellOnRagfair ||
                 traders.Any(t => t.Key != Office.Fence && t.Value.Base.ItemsBuyProhibited?.IdList.Contains(Office.Coin) != true))
                 throw new InvalidOperationException("Coin restrictions missing");
-            var script = tables.Dialogue.Elements.Single(e => e.Id.ToString() == trader.MainDialogue);
-            void Choose(int command)
+            if (!tables.Dialogue.Elements.Any(e => e.Id.ToString() == trader.MainDialogue))
+                throw new InvalidOperationException("Missing Visit shortcut");
+            AccountView View() => accounts.Read(id) ?? throw new InvalidOperationException("No account");
+            async Task Choose(int command, string? quote = null)
             {
-                var line = script.Lines.First(l => l.Actions?.Any(a => a.VariableId == Office.Command && a.Value?.Int == command) == true);
-                var result = new ItemEventRouterResponse
+                var payload = JsonSerializer.SerializeToElement(new
                 {
-                    Warnings = [],
-                    ProfileChanges = new() { [id] = new() { Items = new() { ChangedItems = [], DeletedItems = [], NewItems = [] } } }
-                };
-                inventory.SetDialogueProgress(pmc, new SaveDialogueStateRequest
-                {
-                    DialogueProgress = [new() { TraderId = Office.Id, DialogueId = script.Id, NodeId = line.Id }]
-                }, id, result);
-                if (result.Warnings?.Count > 0) throw new InvalidOperationException(result.Warnings.First().ErrorMessage);
+                    Action = AccountView.Event, Command = command.ToString(), Quote = quote ?? View().Quote
+                });
+                string reply = await events.HandleEvents("/client/game/profile/items/moving",
+                    new ItemEventRouterRequest { Data = [payload], Time = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Reload = 0 },
+                    id, token);
+                if (!reply.Contains("profileChanges", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException($"Service event failed for {command}: {reply[..Math.Min(300, reply.Length)]}");
             }
             Ledger Read() => ((JsonElement)profile.ExtensionData!["tarkovLoaner"]!).Deserialize<Ledger>()!;
-            Choose(10250000);
+            await Choose(250000);
             if (Read().Principal != 250000 || !profile.DialogueRecords.ContainsKey(Office.Id))
                 throw new InvalidOperationException("No loan or payout message");
             const string rubles = "5449016a4bdc2d6f028b456f";
-            Choose(10250000);
+            await Choose(250000);
             var cash = profile.DialogueRecords[Office.Id].Messages!.SelectMany(m => m.Items?.Data ?? [])
                 .Where(i => i.Template == rubles).Sum(i => i.Upd?.StackObjectsCount);
             if (cash != 250000) throw new InvalidOperationException($"Expected a single payout. Got {cash}");
@@ -95,13 +95,47 @@ public sealed class SandboxCheck(TemplateTable tables, TradersTable traders, Sav
             var yesterday = Read();
             yesterday.LastDay = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
             profile.ExtensionData!["tarkovLoaner"] = JsonSerializer.SerializeToElement(yesterday);
-            Choose(1);
+            var firstPayment = View().Quote;
+            await Choose(1, firstPayment);
+            await Choose(1, firstPayment);
             if (Read().Paid != 1 || start - Cash() != 55000) throw new InvalidOperationException("Payment mismatch");
-            Choose(3);
+            await Choose(3);
             if (Read().Remaining != 0 || start - Cash() != 275000) throw new InvalidOperationException("Settlement mismatch");
             if (Read().Level != 2 || pmc.TradersInfo[Office.Id]!.LoyaltyLevel != 2)
                 throw new InvalidOperationException("Loyalty did not follow the credit level");
-            log.Info("Loan sandbox: dialogue, credit, save, debit, settlement and LL2 passed");
+            log.Info("Loan sandbox: service events, credit, save, duplicate protection, debit, settlement and LL2 passed");
+
+            var info = pmc.TradersInfo[Office.Id]!;
+            info.LoyaltyLevel = 4;
+            info.Standing = 8;
+            var original = new Ledger();
+            original.Sign(DateTimeOffset.UtcNow, 125000, -1);
+            profile.ExtensionData!["tarkovLoaner"] = JsonSerializer.SerializeToElement(original);
+            if (View() is not { Level: 4, Limit: 5000000, Available: 0, Installment: 27500, Balance: 137500 })
+                throw new InvalidOperationException("Existing LL1 debt must retain its signed terms for an LL4 profile");
+            pmc.Inventory.Items.Add(new Item { Id = new MongoId(), Template = rubles, ParentId = pmc.Inventory.Stash.ToString(),
+                SlotId = "hideout", Upd = new Upd { StackObjectsCount = 400000 } });
+            await Choose(3);
+            if (View() is not { Available: 5000000, Rate: 4, Offers: [1250000, 2500000, 3750000, 5000000] })
+                throw new InvalidOperationException("LL4 offers missing after settlement");
+            using var wire = JsonDocument.Parse(accounts.AccountResponse(id));
+            var account = wire.RootElement.GetProperty("data").GetProperty("account").Deserialize<AccountView>(
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (account?.Quote != View().Quote || account?.Offers.Last() != 5000000)
+                throw new InvalidOperationException("Unexpected account response");
+            await Choose(250000);
+            if (View().Balance != 0) throw new InvalidOperationException("Wrong-tier amount accepted");
+            await Choose(5000000);
+            if (View() is not { Balance: 5200000, Installment: 1040000, Available: 0 })
+                throw new InvalidOperationException("LL4 borrowing failed");
+            var beforeFailedPayment = Cash();
+            await Choose(1);
+            if (View().Balance != 5200000 || Cash() != beforeFailedPayment)
+                throw new InvalidOperationException("An insufficient payment changed cash or debt");
+            info.Unlocked = false;
+            if (accounts.Read(id) != null) throw new InvalidOperationException("Locked account leaked");
+            info.Unlocked = true;
+            log.Info("Loan sandbox: LL4 upgrade, account JSON, 5M loan and insufficient funds passed");
             activity.AddActiveProfile(id, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             activity.GetProfileActivityRaidData(id).RaidConfiguration = new() { Location = "bigmap" };
             Collectors.Prepare(id, new Ledger { Hunters = 15, CoinCarrier = 2 });

@@ -16,12 +16,28 @@ public sealed class Ledger
     public int Hunters { get; set; }
     public int CoinCarrier { get; set; } = -1;
 
-    public int Level => CleanLoans switch { >= 6 => 4, >= 3 => 3, >= 1 => 2, _ => 1 };
+    public long Revision { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int TraderLevel { get; set; } = 1;
+    public int Level => Math.Max(Math.Clamp(TraderLevel, 1, 4), CleanLoans switch { >= 6 => 4, >= 3 => 3, >= 1 => 2, _ => 1 });
     public int Rate => 12 - 2 * Level;
-    public int Limit => (Level switch { 4 => 5000000, 3 => 2000000, 2 => 750000, _ => 250000 }) / 4 * CreditQuarters;
+    private int Step => Level switch { 4 => 1250000, 3 => 500000, 2 => 187500, _ => 62500 };
+    public int Limit => Step * CreditQuarters;
     public int Remaining => Principal == 0 ? 0 : 5 - Paid - Forgiven;
     public int Arrears => Math.Max(0, Math.Min(5, Days - 1) - Paid - Forgiven);
     public bool Closed(DateTimeOffset now) => now < ClosedUntil;
+    public int Due => Math.Max(0, Math.Min(Days, 5) - Paid - Forgiven) * Installment;
+
+    public AccountView View(DateTimeOffset now)
+    {
+        bool closed = Closed(now);
+        int available = closed || Remaining != 0 ? 0 : Limit;
+        int[] offers = available == 0 ? [] : Enumerable.Range(1, CreditQuarters).Select(i => Step * i).ToArray();
+        // A double click, old payment confirmation or change of day must not charge a second time.
+        string quote = $"{Revision}-{Level}-{Limit}-{Days}-{Paid}-{Forgiven}-{Principal}-{Hunters}-{closed}";
+        return new(Level, Limit, available, Rate, Remaining * Installment, Installment, Remaining,
+            Due, Arrears * Installment, Hunters != 0, closed ? ClosedUntil.UtcDateTime.ToString("u") : null, offers, quote);
+    }
 
     // Only observed dates count. Close the previous payment window, never the intervening offline dates.
     public void Visit(DateTimeOffset now)
@@ -38,6 +54,7 @@ public sealed class Ledger
     {
         if (Principal != 0 || Closed(now) || amount <= 0 || amount > Limit || amount % 500 != 0) return false;
         Principal = amount;
+        Revision++;
         Installment = amount / 500 * (100 + Rate);
         LastDay = DateOnly.FromDateTime(now.UtcDateTime);
         Paid = Forgiven = Days = Hunters = 0;
@@ -50,6 +67,7 @@ public sealed class Ledger
     {
         if (count < 1 || count > Remaining) throw new ArgumentOutOfRangeException(nameof(count));
         Paid += count;
+        Revision++;
         if (Arrears == 0) Hunters = 0;
         if (Remaining > 0) return;
         if (!Late && Days >= 1 && Principal >= Limit / 2)
@@ -83,6 +101,6 @@ public sealed class Ledger
             Arrears == 3 ? " Final notice. One more missed payment and I send the car." : "";
         return $"{terms} Balance RUB {Remaining * Installment:N0}. {Remaining} x {Installment:N0}. " +
             $"Overdue {Arrears} (RUB {Arrears * Installment:N0}). " +
-            $"Due through today RUB {Math.Max(0, Math.Min(Days, 5) - Paid - Forgiven) * Installment:N0}.{warning}";
+            $"Due through today RUB {Due:N0}.{warning}";
     }
 }

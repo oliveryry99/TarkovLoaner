@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace TarkovLoaner.Client;
 
-[BepInPlugin("com.youyangzhou.tarkovloaner", "Tarkov Loaner", "0.2.0")]
+[BepInPlugin("com.youyangzhou.tarkovloaner", "Tarkov Loaner", "0.3.0")]
 [BepInDependency("com.sora.visitapi", "1.4.0")]
 public sealed class Plugin : BasePlugin
 {
@@ -34,6 +34,7 @@ public sealed class Plugin : BasePlugin
             "Send four collectors on the next supported PMC raid, even before unlocking Kassa. " +
             "Resets on dispatch. Test kills do not affect loans or credit. Normal raid loot and losses apply.");
         Hunt.Logger = Log;
+        LoanServices.Install();
         var folder = Path.GetDirectoryName(typeof(Plugin).Assembly.Location)!;
         HuntDisplay.Load(folder);
         ShoulderPatches.Load(folder);
@@ -70,6 +71,7 @@ public sealed class Hunt(IntPtr pointer) : MonoBehaviour(pointer)
 
     public void Update()
     {
+        LoanServices.Tick();
         if (Time.unscaledTime < checkAt) return;
         checkAt = Time.unscaledTime + 0.5f;
         var world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;

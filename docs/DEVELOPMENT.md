@@ -69,7 +69,8 @@ Use a private Unity **6000.5.7f1 (017862109af0)** project at `workspace/Art` wit
 | --- | --- |
 | [Office.cs](../Server/Office.cs) | Register the trader, avatar route, coin and waybill. Install sale restrictions and hooks after load |
 | [Ledger.cs](../Server/Ledger.cs) | Calculate credit, installment size, observed dates, arrears, casualties, closure and recovery |
-| [Accounts.cs](../Server/Accounts.cs) | Consume dialogue commands, charge rubles, send Messenger receipts, persist state and expose dispatch routes |
+| [Accounts.cs](../Server/Accounts.cs) | Handle account requests and item events, charge rubles, send Messenger receipts, persist state and expose dispatch routes |
+| [LoanServices.cs](../Client/LoanServices.cs) and [AccountPanel.cs](../Client/AccountPanel.cs) | Enable the native Services tab for Kassa, show current offers and confirm payments |
 | [Collectors.cs](../Server/Collectors.cs) | Arm the next matching bot wave, assign gear and loot, record generated IDs and resolve borrower kills |
 | [Plugin.cs](../Client/Plugin.cs) | Wait for the VisitAPI spawner, request a dispatch and monitor living members of that event |
 | [HuntDisplay.cs](../Client/HuntDisplay.cs) | Draw the sigil, distance band and twelve proximity segments |
@@ -85,12 +86,12 @@ Keep IDs stable across upgrades. Profiles can retain these references after a ra
 | `6b40aab70c57ea0000000001` | Trader and dialogue script stem |
 | `6b40aab70c57ea0000000002` | Tarkov Sigil Coin |
 | `6b40aab70c57ea0000000003` | Yellow waybill |
-| `6b40aab70c57ea0000000004` | One-shot transaction variable |
+| `6b40aab70c57ea0000000004` | Retired v0.2 dialogue variable, reserved for old profiles |
 | `6b40aab70c57ea0000000005` | The Third Copy |
 
 The compiler turns [Kassa's dialogue](../Pack/scripts/6b40aab70c57ea0000000001.dlg) into native dialogue, locale and media files. Edit the source and rebuild. Each node names `kassa-office.png`. The quest image resolves through the pack's banner route.
 
-On a successful dialogue update, the server consumes and clears the transaction variable in both the outgoing delta and the PMC state. Values 1, 2, 3 and 4 mean pay one, pay arrears, settle and request a statement. A loan offer uses `tier × 10,000,000 + principal`. The server checks the ledger tier, credit limit, existing balance, lockout and ₽500 divisibility. If you change offers, update the dialogue totals, ledger checks, test cases and player guide together.
+VisitAPI's `@services` shortcut opens the same native tab as a direct trader visit. The client reads `/loaner/account` and renders [AccountView](../AccountView.cs). It sends a `LoanerService` item event through the current backend session after confirmation. Commands 1, 2 and 3 pay one, clear arrears and settle respectively. Larger commands must match a current principal offer exactly. The server compares the quote with the live ledger under the profile lock before applying a debit or payout. The revision changes at signing and after each payment to reject repeated confirmations.
 
 The profile extension key is `tarkovLoaner`. A profile lock protects each edit. The ledger stores contract amounts, payment counts, observed dates, prior lateness, clean loan count, credit quarters, closure time, surviving roles and the designated coin carrier. Computed values are derived on read. Each new observed date advances the counter by at most one. Arrears exclude the still-open payment window.
 

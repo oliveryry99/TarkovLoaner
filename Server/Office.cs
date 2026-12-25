@@ -20,7 +20,7 @@ public sealed class Metadata : IModMetadata
     public string Name { get; init; } = "TarkovLoaner";
     public string Author { get; init; } = "oliveryry99";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("0.2.0");
+    public SemanticVersioning.Version Version { get; init; } = new("0.3.0");
     public SemanticVersioning.Range SptVersion { get; init; } = new("5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -33,11 +33,10 @@ public sealed class Metadata : IModMetadata
 public sealed class Office(TradersTable traders, TemplateTable templates, CustomItemService items,
     TraderConfig config, JsonUtil json, ImageRouter images) : IOnLoad
 {
-    internal const string Id = "6b40aab70c57ea0000000001";
+    internal const string Id = AccountView.Trader;
     internal const string Coin = "6b40aab70c57ea0000000002";
     internal const string CoinBundle = "mods/tarkovloaner/sigil_coin.bundle";
     internal const string Slip = "6b40aab70c57ea0000000003";
-    internal const string Command = "6b40aab70c57ea0000000004";
     internal const string Fence = "579dc571d53a0658a154fbec";
 
     public Task OnLoadAsync(CancellationToken token)

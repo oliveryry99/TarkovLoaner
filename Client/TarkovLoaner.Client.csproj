@@ -3,6 +3,9 @@
     <Game>$(MSBuildThisFileDirectory)..\..\..\client-test\BepInEx</Game>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../AccountView.cs" />
+    <Reference Include="$(Game)\interop\BitPacking.dll" Private="false" />
+    <Reference Include="$(Game)\core\0Harmony.dll;$(Game)\interop\UnityEngine.UI.dll;$(Game)\interop\UnityEngine.UIModule.dll;$(Game)\interop\Sirenix.Serialization.dll;$(Game)\interop\CoreServices.dll" Private="false" />
     <Reference Include="$(Game)\interop\UnityEngine.AssetBundleModule.dll;$(Game)\interop\UnityEngine.ImageConversionModule.dll;$(Game)\interop\UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="$(Game)\core\BepInEx.Core.dll;$(Game)\core\BepInEx.Unity.IL2CPP.dll;$(Game)\core\Il2CppInterop.Runtime.dll;$(Game)\core\Il2CppInterop.Common.dll" Private="false" />
     <Reference Include="$(Game)\interop\Assembly-CSharp.dll;$(Game)\interop\Il2Cppmscorlib.dll;$(Game)\interop\Comfort.dll;$(Game)\interop\Comfort.Unity.dll;$(Game)\interop\UnityEngine.CoreModule.dll;$(Game)\interop\UnityEngine.IMGUIModule.dll;$(Game)\interop\DissonanceVoip.dll" Private="false" />

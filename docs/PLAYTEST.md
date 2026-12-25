@@ -1,4 +1,4 @@
-# Playtesting v0.2.0
+# Playtesting v0.3.0
 
 [Install and play](PLAYING.md) · [Build and run the sandbox](DEVELOPMENT.md) · [Report an issue](https://github.com/oliveryry99/TarkovLoaner/issues)
 
@@ -33,7 +33,9 @@ These checks leave client presentation, live combat behavior and long-term balan
 | Compare level 10 with level 11 | Fence offers The Third Copy starting at 11. The yellow waybill banner is visible |
 | Visit the Customs freight car | The car is accessible without keys. The paper can be reached between the doors |
 | Die before extraction, then revisit | The quest remains incomplete and the item can be recovered on another attempt |
-| Extract and hand in | The trader becomes available. Visit shows the guarded office throughout the dialogue |
+| Extract and hand in | The trader becomes available. Visit shows the office and opens the same loan account as Services |
+| Open a pre-existing LL4 profile with an LL1 contract | The limit is ₽5 million at full credit. The old balance and installment are unchanged. Settle it to see LL4 offers |
+| Switch to a different trader and back | Only Kassa has a loan panel. Reopening shows the latest balance |
 | Sign ₽250,000 at LL1 | Messenger carries the principal. The balance is ₽275,000 across five ₽55,000 installments |
 | Try another loan while indebted | The existing debt stays unchanged and no second cash attachment appears |
 | Attempt payment without enough rubles | No installment is credited. Compare the money and balance before and after |

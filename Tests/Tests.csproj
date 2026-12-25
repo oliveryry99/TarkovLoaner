@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../AccountView.cs" />
     <Compile Include="../Server/Ledger.cs" />
     <Compile Remove="SandboxCheck.cs" />
   </ItemGroup>
