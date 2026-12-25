@@ -1,0 +1,8 @@
+{
+  "manifest": [
+    {
+      "key": "mods/tarkovloaner/sigil_coin.bundle",
+      "dependencyKeys": []
+    }
+  ]
+}

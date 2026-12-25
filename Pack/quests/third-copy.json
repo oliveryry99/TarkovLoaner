@@ -1,0 +1,120 @@
+{
+  "6b40aab70c57ea0000000005": {
+    "_id": "6b40aab70c57ea0000000005",
+    "traderId": "579dc571d53a0658a154fbec",
+    "location": "56f40101d2720b2a4d8b45d6",
+    "image": "/files/quest/icon/third-copy.png",
+    "type": "PickUp",
+    "side": "Pmc",
+    "acceptanceAndFinishingSource": "eft",
+    "progressSource": "eft",
+    "canShowNotificationsInGame": true,
+    "isStoryQuest": false,
+    "isKey": false,
+    "restartable": false,
+    "instantComplete": false,
+    "secretQuest": false,
+    "status": 0,
+    "rankingModes": [],
+    "gameModes": [],
+    "arenaLocations": [],
+    "icon": "",
+    "inBufferZoneOnly": false,
+    "notDisplayedQuest": false,
+    "notes": {
+      "Started": null,
+      "Success": null,
+      "Fail": null
+    },
+    "rewardsInfo": [],
+    "tierAccessory": 1,
+    "name": "6b40aab70c57ea0000000005 name",
+    "description": "6b40aab70c57ea0000000005 description",
+    "note": "6b40aab70c57ea0000000005 note",
+    "startedMessageText": "6b40aab70c57ea0000000005 startedMessageText",
+    "successMessageText": "6b40aab70c57ea0000000005 successMessageText",
+    "failMessageText": "6b40aab70c57ea0000000005 failMessageText",
+    "acceptPlayerMessage": "6b40aab70c57ea0000000005 acceptPlayerMessage",
+    "declinePlayerMessage": "6b40aab70c57ea0000000005 declinePlayerMessage",
+    "completePlayerMessage": "6b40aab70c57ea0000000005 completePlayerMessage",
+    "changeQuestMessageText": "6b40aab70c57ea0000000005 changeQuestMessageText",
+    "conditions": {
+      "AvailableForStart": [
+        {
+          "id": "6b40aab70c57ea0000000006",
+          "conditionType": "Level",
+          "index": 0,
+          "dynamicLocale": false,
+          "globalQuestCounterId": "",
+          "visibilityConditions": [],
+          "parentId": "",
+          "compareMethod": ">=",
+          "value": 11
+        }
+      ],
+      "AvailableForFinish": [
+        {
+          "id": "6b40aab70c57ea0000000007",
+          "conditionType": "FindItem",
+          "index": 0,
+          "dynamicLocale": false,
+          "globalQuestCounterId": "",
+          "visibilityConditions": [],
+          "parentId": "",
+          "target": [
+            "6b40aab70c57ea0000000003"
+          ],
+          "value": 1,
+          "onlyFoundInRaid": false,
+          "dogtagLevel": 0,
+          "maxDurability": 100,
+          "minDurability": 0,
+          "countInRaid": false,
+          "isEncoded": false,
+          "includeEquipment": true
+        },
+        {
+          "id": "6b40aab70c57ea0000000008",
+          "conditionType": "HandoverItem",
+          "index": 1,
+          "dynamicLocale": false,
+          "globalQuestCounterId": "",
+          "visibilityConditions": [],
+          "parentId": "",
+          "target": [
+            "6b40aab70c57ea0000000003"
+          ],
+          "value": 1,
+          "onlyFoundInRaid": false,
+          "dogtagLevel": 0,
+          "maxDurability": 100,
+          "minDurability": 0,
+          "countInRaid": false,
+          "isEncoded": false,
+          "includeEquipment": true
+        }
+      ],
+      "Fail": []
+    },
+    "rewards": {
+      "Started": [],
+      "Fail": [],
+      "Success": [
+        {
+          "id": "6b40aab70c57ea0000000009",
+          "type": "TraderUnlock",
+          "target": "6b40aab70c57ea0000000001",
+          "unknown": false,
+          "gameMode": [
+            "regular",
+            "pve",
+            "pvp-season"
+          ],
+          "availableInGameEditions": [],
+          "isHidden": false,
+          "isImportant": false
+        }
+      ]
+    }
+  }
+}

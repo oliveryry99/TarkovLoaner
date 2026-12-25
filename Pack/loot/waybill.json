@@ -1,0 +1,37 @@
+{
+  "bigmap": [
+    {
+      "locationId": "(492.22, 5.66, -140.05)",
+      "probability": 1,
+      "template": {
+        "Id": "Loaner waybill [701385cc-119a-4983-8022-cb8ff810e3ed]",
+        "IsContainer": false,
+        "useGravity": false,
+        "randomRotation": false,
+        "Position": {
+          "x": 492.22,
+          "y": 5.66,
+          "z": -140.05
+        },
+        "Rotation": {
+          "x": 90,
+          "y": 180,
+          "z": 180
+        },
+        "IsAlwaysSpawn": false,
+        "IsGroupPosition": false,
+        "GroupPositions": [],
+        "Root": "6b40aab70c57ea000000000a",
+        "Items": [
+          {
+            "_id": "6b40aab70c57ea000000000a",
+            "_tpl": "6b40aab70c57ea0000000003",
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

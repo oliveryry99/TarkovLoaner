@@ -1,0 +1,21 @@
+{
+  "6b40aab70c57ea0000000001 FullName": "Irina \"Kassa\" Volkova",
+  "6b40aab70c57ea0000000001 FirstName": "Irina",
+  "6b40aab70c57ea0000000001 Nickname": "Tarkov Loaner",
+  "6b40aab70c57ea0000000001 LastName": "Volkova",
+  "6b40aab70c57ea0000000001 Location": "Dispatch office",
+  "6b40aab70c57ea0000000001 Description": "Kassa once ran freight payroll. Now she keeps the accounts of the wealthiest and most feared underground organization in Tarkov.",
+  "6b40aab70c57ea0000000006": "Reach PMC level 11",
+  "6b40aab70c57ea0000000007": "Find the yellow waybill on the floor of the open freight car on the boiler side of Customs",
+  "6b40aab70c57ea0000000008": "Hand the waybill to Fence",
+  "6b40aab70c57ea0000000005 name": "The Third Copy",
+  "6b40aab70c57ea0000000005 description": "You ever see a freight bill? White copy for the driver, pink for the warehouse. There's a yellow one too. Nobody ever asks where that one goes. Find the open freight car on the boiler side of Customs. There's a mattress at one end. Look on the floor in the middle of the car. Bring the slip back folded just the way you find it. I'll give you a number that still works when your pockets are empty.",
+  "6b40aab70c57ea0000000005 note": "Customs. Open freight car with a mattress on the boiler side. Check the middle of the floor. No key required.",
+  "6b40aab70c57ea0000000005 startedMessageText": "Open freight car on the boiler side. Look on the floor between the doors. Leave the yellow copy folded.",
+  "6b40aab70c57ea0000000005 successMessageText": "Good. See that mark? If you ever find the coin that made it, bring it straight to me. I'll pay enough that you won't have to tell me where you got it. Ask for Kassa at Tarkov Loaner. She'll pick up after the fourth ring. Wait for it.",
+  "6b40aab70c57ea0000000005 failMessageText": "Try again.",
+  "6b40aab70c57ea0000000005 acceptPlayerMessage": "I'll bring it.",
+  "6b40aab70c57ea0000000005 declinePlayerMessage": "Another time.",
+  "6b40aab70c57ea0000000005 completePlayerMessage": "Still folded.",
+  "6b40aab70c57ea0000000005 changeQuestMessageText": "The job stands."
+}

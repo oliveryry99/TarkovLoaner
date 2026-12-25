@@ -1,0 +1,147 @@
+trader Kassa 6b40aab70c57ea0000000001
+start office
+
+<office> bg kassa-office.png
+I had you down for yesterday. Fence must have taken the long way. Sit. What would it cost to put you back on your feet?
+- Send my limit and balance to Messenger. -> receipt set 6b40aab70c57ea0000000004=4
+- I need rubles. -> terms
+- I'm here to pay. -> payments
+- Who were the four people on that slip? -> waybill
+- Just looking.
+
+<waybill> bg kassa-office.png
+You were supposed to leave it folded.
+- Back to business. -> office
+- I'll go.
+
+<terms> bg kassa-office.png
+Five payments, one per day you play, starting next UTC day. We skip days away. One loan at a time. Miss four and we send collectors. Choose your approved level. Cash arrives by Messenger.
+- LL1 at 10% flat. -> tier1
+- LL2 at 8% flat. -> tier2
+- LL3 at 6% flat. -> tier3
+- LL4 at 4% flat. -> tier4
+- Go back. -> office
+
+<payments> bg kassa-office.png
+Oldest first. I'll take the cash from your stash. Clear all overdue payments to call off the car.
+- Pay one installment. -> receipt set 6b40aab70c57ea0000000004=1
+- Pay all overdue installments. -> receipt set 6b40aab70c57ea0000000004=2
+- Settle the whole account. -> receipt set 6b40aab70c57ea0000000004=3
+- Send a statement first. -> receipt set 6b40aab70c57ea0000000004=4
+- Go back. -> office
+
+<receipt> bg kassa-office.png
+Check your messages when you leave. Keep the yellow copy.
+- Leave.
+
+<tier1> bg kassa-office.png
+LL1. Choose a sum within your limit. Your signature comes next.
+- RUB 62,500 -> sign1_62500
+- RUB 125,000 -> sign1_125000
+- RUB 187,500 -> sign1_187500
+- RUB 250,000 -> sign1_250000
+- Go back. -> terms
+
+<sign1_62500> bg kassa-office.png
+Borrow RUB 62,500. Repay RUB 68,750 in five daily payments of RUB 13,750. Four overdue and you'll be hunted.
+- Sign for RUB 62,500. -> receipt set 6b40aab70c57ea0000000004=10062500
+- Do not sign. -> terms
+
+<sign1_125000> bg kassa-office.png
+Borrow RUB 125,000. Repay RUB 137,500 in five daily payments of RUB 27,500. Four overdue and you'll be hunted.
+- Sign for RUB 125,000. -> receipt set 6b40aab70c57ea0000000004=10125000
+- Do not sign. -> terms
+
+<sign1_187500> bg kassa-office.png
+Borrow RUB 187,500. Repay RUB 206,250 in five daily payments of RUB 41,250. Four overdue and you'll be hunted.
+- Sign for RUB 187,500. -> receipt set 6b40aab70c57ea0000000004=10187500
+- Do not sign. -> terms
+
+<sign1_250000> bg kassa-office.png
+Borrow RUB 250,000. Repay RUB 275,000 in five daily payments of RUB 55,000. Four overdue and you'll be hunted.
+- Sign for RUB 250,000. -> receipt set 6b40aab70c57ea0000000004=10250000
+- Do not sign. -> terms
+
+<tier2> bg kassa-office.png
+LL2. Choose a sum within your limit. Your signature comes next.
+- RUB 187,500 -> sign2_187500
+- RUB 375,000 -> sign2_375000
+- RUB 562,500 -> sign2_562500
+- RUB 750,000 -> sign2_750000
+- Go back. -> terms
+
+<sign2_187500> bg kassa-office.png
+Borrow RUB 187,500. Repay RUB 202,500 in five daily payments of RUB 40,500. Four overdue and you'll be hunted.
+- Sign for RUB 187,500. -> receipt set 6b40aab70c57ea0000000004=20187500
+- Do not sign. -> terms
+
+<sign2_375000> bg kassa-office.png
+Borrow RUB 375,000. Repay RUB 405,000 in five daily payments of RUB 81,000. Four overdue and you'll be hunted.
+- Sign for RUB 375,000. -> receipt set 6b40aab70c57ea0000000004=20375000
+- Do not sign. -> terms
+
+<sign2_562500> bg kassa-office.png
+Borrow RUB 562,500. Repay RUB 607,500 in five daily payments of RUB 121,500. Four overdue and you'll be hunted.
+- Sign for RUB 562,500. -> receipt set 6b40aab70c57ea0000000004=20562500
+- Do not sign. -> terms
+
+<sign2_750000> bg kassa-office.png
+Borrow RUB 750,000. Repay RUB 810,000 in five daily payments of RUB 162,000. Four overdue and you'll be hunted.
+- Sign for RUB 750,000. -> receipt set 6b40aab70c57ea0000000004=20750000
+- Do not sign. -> terms
+
+<tier3> bg kassa-office.png
+LL3. Choose a sum within your limit. Your signature comes next.
+- RUB 500,000 -> sign3_500000
+- RUB 1,000,000 -> sign3_1000000
+- RUB 1,500,000 -> sign3_1500000
+- RUB 2,000,000 -> sign3_2000000
+- Go back. -> terms
+
+<sign3_500000> bg kassa-office.png
+Borrow RUB 500,000. Repay RUB 530,000 in five daily payments of RUB 106,000. Four overdue and you'll be hunted.
+- Sign for RUB 500,000. -> receipt set 6b40aab70c57ea0000000004=30500000
+- Do not sign. -> terms
+
+<sign3_1000000> bg kassa-office.png
+Borrow RUB 1,000,000. Repay RUB 1,060,000 in five daily payments of RUB 212,000. Four overdue and you'll be hunted.
+- Sign for RUB 1,000,000. -> receipt set 6b40aab70c57ea0000000004=31000000
+- Do not sign. -> terms
+
+<sign3_1500000> bg kassa-office.png
+Borrow RUB 1,500,000. Repay RUB 1,590,000 in five daily payments of RUB 318,000. Four overdue and you'll be hunted.
+- Sign for RUB 1,500,000. -> receipt set 6b40aab70c57ea0000000004=31500000
+- Do not sign. -> terms
+
+<sign3_2000000> bg kassa-office.png
+Borrow RUB 2,000,000. Repay RUB 2,120,000 in five daily payments of RUB 424,000. Four overdue and you'll be hunted.
+- Sign for RUB 2,000,000. -> receipt set 6b40aab70c57ea0000000004=32000000
+- Do not sign. -> terms
+
+<tier4> bg kassa-office.png
+LL4. Choose a sum within your limit. Your signature comes next.
+- RUB 1,250,000 -> sign4_1250000
+- RUB 2,500,000 -> sign4_2500000
+- RUB 3,750,000 -> sign4_3750000
+- RUB 5,000,000 -> sign4_5000000
+- Go back. -> terms
+
+<sign4_1250000> bg kassa-office.png
+Borrow RUB 1,250,000. Repay RUB 1,300,000 in five daily payments of RUB 260,000. Four overdue and you'll be hunted.
+- Sign for RUB 1,250,000. -> receipt set 6b40aab70c57ea0000000004=41250000
+- Do not sign. -> terms
+
+<sign4_2500000> bg kassa-office.png
+Borrow RUB 2,500,000. Repay RUB 2,600,000 in five daily payments of RUB 520,000. Four overdue and you'll be hunted.
+- Sign for RUB 2,500,000. -> receipt set 6b40aab70c57ea0000000004=42500000
+- Do not sign. -> terms
+
+<sign4_3750000> bg kassa-office.png
+Borrow RUB 3,750,000. Repay RUB 3,900,000 in five daily payments of RUB 780,000. Four overdue and you'll be hunted.
+- Sign for RUB 3,750,000. -> receipt set 6b40aab70c57ea0000000004=43750000
+- Do not sign. -> terms
+
+<sign4_5000000> bg kassa-office.png
+Borrow RUB 5,000,000. Repay RUB 5,200,000 in five daily payments of RUB 1,040,000. Four overdue and you'll be hunted.
+- Sign for RUB 5,000,000. -> receipt set 6b40aab70c57ea0000000004=45000000
+- Do not sign. -> terms

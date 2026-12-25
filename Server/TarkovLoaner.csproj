@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="SPTushonka.Common" Version="$(SptVersion)" />
+    <PackageReference Include="SPTushonka.DI" Version="$(SptVersion)" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="$(SptVersion)" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="0Harmony" HintPath="../../../sandbox/SPT_Runtime/0Harmony.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SandboxCheck)' == 'true'">
+    <Compile Include="../Tests/SandboxCheck.cs" />
+  </ItemGroup>
+</Project>

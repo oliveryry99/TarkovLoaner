@@ -1,0 +1,9 @@
+{
+  "name": "TarkovLoaner",
+  "version": "0.2.0",
+  "author": "oliveryry99",
+  "requires": "~1.4",
+  "description": {
+    "en": "The Third Copy and Kassa's lending office."
+  }
+}
